@@ -125,6 +125,39 @@ fn path_aliases_mixed_exports_no_false_positive_unused_files() {
     );
 }
 
+// ── Vite HTML entry points ─────────────────────────────────────
+
+#[test]
+fn vite_html_entry_marks_referenced_js_and_css_as_reachable() {
+    let root = fixture_path("vite-html-entry");
+    let config = create_config(root);
+    let results = fallow_core::analyze(&config).expect("analysis should succeed");
+
+    let unused_file_names: Vec<String> = results
+        .unused_files
+        .iter()
+        .map(|f| f.path.file_name().unwrap().to_string_lossy().to_string())
+        .collect();
+
+    assert!(
+        !unused_file_names.contains(&"entry.js".to_string()),
+        "entry.js is referenced from index.html and should not be unused: {unused_file_names:?}"
+    );
+    assert!(
+        !unused_file_names.contains(&"helper.ts".to_string()),
+        "helper.ts is imported from the HTML entry and should not be unused: {unused_file_names:?}"
+    );
+    assert!(
+        !unused_file_names.contains(&"global.css".to_string()),
+        "global.css is referenced from index.html and should not be unused: {unused_file_names:?}"
+    );
+
+    assert!(
+        unused_file_names.contains(&"orphan.ts".to_string()),
+        "orphan.ts should still be detected as unused: {unused_file_names:?}"
+    );
+}
+
 // ── CSS/Tailwind ───────────────────────────────────────────────
 
 #[test]

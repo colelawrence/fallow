@@ -1,0 +1,12 @@
+{
+  "name": "vite-html-entry",
+  "private": true,
+  "type": "module",
+  "imports": {
+    "#src/*": "./src/*",
+    "#src/": "./src/"
+  },
+  "dependencies": {
+    "vite": "^5.0.0"
+  }
+}

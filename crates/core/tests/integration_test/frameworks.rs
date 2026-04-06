@@ -158,6 +158,33 @@ fn vite_html_entry_marks_referenced_js_and_css_as_reachable() {
     );
 }
 
+#[test]
+fn vite_html_entry_explicit_index_html_entry_still_marks_referenced_js_and_css_unused() {
+    let root = fixture_path("vite-html-entry");
+    let mut config = create_config(root);
+    config.entry_patterns.push("index.html".to_string());
+    let results = fallow_core::analyze(&config).expect("analysis should succeed");
+
+    let unused_file_names: Vec<String> = results
+        .unused_files
+        .iter()
+        .map(|f| f.path.file_name().unwrap().to_string_lossy().to_string())
+        .collect();
+
+    assert!(
+        !unused_file_names.contains(&"entry.js".to_string()),
+        "entry.js should become reachable when index.html is explicitly configured as an entry point: {unused_file_names:?}"
+    );
+    assert!(
+        !unused_file_names.contains(&"helper.ts".to_string()),
+        "helper.ts should become reachable when index.html is explicitly configured as an entry point: {unused_file_names:?}"
+    );
+    assert!(
+        !unused_file_names.contains(&"global.css".to_string()),
+        "global.css should become reachable when index.html is explicitly configured as an entry point: {unused_file_names:?}"
+    );
+}
+
 // ── CSS/Tailwind ───────────────────────────────────────────────
 
 #[test]
